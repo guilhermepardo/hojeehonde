@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  /* Controles nativos (ex.: calendário) acompanham o tema. */
+  color-scheme: light dark;
   --background: #ffffff;
   --foreground: #171717;
 }

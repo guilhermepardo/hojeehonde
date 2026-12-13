@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { AccountMenu } from "./account-menu";
 import { LocationInput } from "./location-input";
 
 export function Navbar() {
@@ -9,8 +11,13 @@ export function Navbar() {
         <Link href="/" className="shrink-0 text-lg font-semibold tracking-tight uppercase">
           Hoje eh onde
         </Link>
-        <div className="w-full max-w-xs">
+        <div className="w-full min-w-0 max-w-xs">
           <LocationInput />
+        </div>
+        <div className="shrink-0">
+          <Suspense>
+            <AccountMenu />
+          </Suspense>
         </div>
       </nav>
     </header>

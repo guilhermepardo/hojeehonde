@@ -11,3 +11,54 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id              String       @id @default(uuid()) @db.Uuid
+  /// Always normalized (trimmed, NFC, lowercase) by UsersRepository.
+  email           String       @unique
+  firstName       String       @map("first_name")
+  lastName        String       @map("last_name")
+  birthDate       DateTime     @map("birth_date") @db.Date
+  /// Null until the owner opens the link sent to `email`.
+  emailVerifiedAt DateTime?    @map("email_verified_at") @db.Timestamptz(3)
+  /// Null for accounts that only use social sign-in.
+  passwordHash    String?      @map("password_hash")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  emailTokens     EmailToken[]
+  sessions        Session[]
+
+  @@map("users")
+}
+
+/// Pending links sent by email. `id` is the SHA-256 of the token, never the token itself.
+model EmailToken {
+  id          String   @id
+  purpose     String
+  userId      String   @map("user_id") @db.Uuid
+  email       String
+  fingerprint String?
+  createdAt   DateTime @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("email_tokens")
+}
+
+/// Signed-in browsers. `id` is the SHA-256 of the cookie's token, never the token itself.
+model Session {
+  id           String   @id
+  userId       String   @map("user_id") @db.Uuid
+  /// 'pending' or 'verified' once two-factor authentication exists; null until then.
+  mfa          String?
+  createdAt    DateTime @map("created_at") @db.Timestamptz(3)
+  lastActiveAt DateTime @map("last_active_at") @db.Timestamptz(3)
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}

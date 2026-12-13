@@ -10,5 +10,44 @@ services:
   redis:
     image: redis:7
     ports: ["6379:6379"]
+  pgadmin:
+    image: dpage/pgadmin4:9.20
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: root
+      PGADMIN_DISABLE_POSTFIX: "true"
+      PGPASS_FILE: /pgadmin4/pgpass
+    ports: ["5050:80"]
+    volumes: [pgadmindata:/var/lib/pgadmin]
+    # Only read on first launch, when the pgadmindata volume is empty
+    configs:
+      - source: pgadmin_servers
+        target: /pgadmin4/servers.json
+      - source: pgadmin_pgpass
+        target: /pgadmin4/pgpass
+    depends_on: [db]
+configs:
+  pgadmin_servers:
+    content: |
+      {
+        "Servers": {
+          "1": {
+            "Name": "homestead",
+            "Group": "Servers",
+            "Host": "db",
+            "Port": 5432,
+            "MaintenanceDB": "homestead",
+            "Username": "root",
+            "ConnectionParameters": {
+              "sslmode": "prefer",
+              "passfile": "/.pgpass"
+            }
+          }
+        }
+      }
+  pgadmin_pgpass:
+    content: |
+      db:5432:*:root:root
 volumes:
   dbdata:
+  pgadmindata:

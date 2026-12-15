@@ -65,6 +65,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
           url: new URL('/verificar-email', config.get('APP_URL')).toString(),
           ttl: '24h',
         },
+        passwordReset: {
+          url: new URL('/redefinir-senha', config.get('APP_URL')).toString(),
+          ttl: '1h', // also stated in the email
+        },
         oidc: {
           // Through the web app's /api proxy, so the cookies belong to its origin.
           callbackUrl: ({ headers }) =>

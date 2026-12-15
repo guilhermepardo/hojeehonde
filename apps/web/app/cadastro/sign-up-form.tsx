@@ -5,13 +5,10 @@ import { useActionState, useState, type ChangeEvent } from "react";
 
 import { Field, FormError, FormPage, SubmitButton } from "../components/form";
 import { GoogleButton } from "../components/google-button";
+import { NewPasswordFields, readNewPassword } from "../components/new-password-fields";
 import { ResendVerification } from "../components/resend-verification";
 import { errorMessage, postApi } from "../lib/api";
 import { ADULT_AGE, BIRTH_DATE_MIN, isAdult, NAME_MAX } from "./profile-rules";
-
-// Mesmos limites da API (apps/api/src/auth/auth.schemas.ts).
-const PASSWORD_MIN = 12;
-const PASSWORD_MAX = 128;
 
 type SignUpResult = { email: string; verificationEmailSent: boolean };
 type State = { created?: SignUpResult; error?: string };
@@ -32,8 +29,8 @@ export function SignUpForm() {
       if (!isAdult(profile.birthDate)) {
         return { error: `Você precisa ter no mínimo ${ADULT_AGE} anos para criar uma conta.` };
       }
-      const password = form.get("password");
-      if (password !== form.get("confirmation")) {
+      const password = readNewPassword(form);
+      if (password === null) {
         return { error: "As senhas não são iguais." };
       }
       const result = await postApi<SignUpResult>("/auth/sign-up", { ...profile, password });
@@ -96,25 +93,7 @@ export function SignUpForm() {
           min={BIRTH_DATE_MIN}
         />
         <Field {...profileField("email")} type="email" label="Email" autoComplete="email" />
-        <Field
-          id="password"
-          name="password"
-          type="password"
-          label="Senha"
-          hint={`No mínimo ${PASSWORD_MIN} caracteres.`}
-          autoComplete="new-password"
-          minLength={PASSWORD_MIN}
-          maxLength={PASSWORD_MAX}
-          required
-        />
-        <Field
-          id="confirmation"
-          name="confirmation"
-          type="password"
-          label="Repita a senha"
-          autoComplete="new-password"
-          required
-        />
+        <NewPasswordFields label="Senha" />
         <FormError>{state.error}</FormError>
         <SubmitButton disabled={pending}>{pending ? "Criando…" : "Criar conta"}</SubmitButton>
       </form>

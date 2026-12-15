@@ -9,6 +9,11 @@ import { GoogleAccountResolver } from './google-account.resolver.js';
 import { GoogleController } from './google.controller.js';
 import { GoogleSignUpService } from './google-sign-up.service.js';
 import { PrismaOidcStateStore } from './oidc-state.store.js';
+import { PasswordResetController } from './password-reset.controller.js';
+import {
+  PasswordResetMailer,
+  ResetPasswordMail,
+} from './password-reset.mailer.js';
 import { RegistrationController } from './registration.controller.js';
 import { RegistrationService } from './registration.service.js';
 import { SessionAuth } from './session-auth.provider.js';
@@ -18,13 +23,20 @@ import { SessionsService } from './sessions.service.js';
 
 @Module({
   imports: [UsersModule],
-  controllers: [RegistrationController, SessionsController, GoogleController],
+  controllers: [
+    RegistrationController,
+    SessionsController,
+    GoogleController,
+    PasswordResetController,
+  ],
   providers: [
     RegistrationService,
     SessionsService,
     SessionAuth,
     EmailVerificationMailer,
     VerifyEmailMail,
+    PasswordResetMailer,
+    ResetPasswordMail,
     PrismaEmailTokenStore,
     PrismaSessionStore,
     GoogleAccountResolver,

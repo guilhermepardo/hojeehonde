@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { isAdult } from './is-adult.js';
 
 const email = z.email().max(254);
+// Keep the limits in sync with the web forms (apps/web/app/components/new-password-fields.tsx).
+const newPassword = z.string().min(12).max(128);
 const personName = z.string().trim().min(1).max(100);
 
 const profile = z.object({
@@ -16,8 +18,7 @@ const profile = z.object({
 
 export const signUpSchema = profile.extend({
   email,
-  // Keep the minimum in sync with the web form (apps/web/app/cadastro/sign-up-form.tsx).
-  password: z.string().min(12).max(128),
+  password: newPassword,
 });
 export type SignUpDto = z.infer<typeof signUpSchema>;
 
@@ -39,3 +40,12 @@ export type VerifyEmailDto = z.infer<typeof verifyEmailSchema>;
 
 export const resendVerificationSchema = z.object({ email });
 export type ResendVerificationDto = z.infer<typeof resendVerificationSchema>;
+
+export const forgotPasswordSchema = z.object({ email });
+export type ForgotPasswordDto = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1).max(512),
+  password: newPassword,
+});
+export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;

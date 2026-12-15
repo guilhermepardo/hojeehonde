@@ -68,6 +68,9 @@ export function SignInForm() {
           autoComplete="current-password"
           required
         />
+        <Link href="/esqueci-senha" className="self-end px-4 text-sm underline">
+          Esqueci minha senha
+        </Link>
         <FormError>{state.error}</FormError>
         <SubmitButton disabled={pending}>{pending ? "Entrando…" : "Entrar"}</SubmitButton>
       </form>

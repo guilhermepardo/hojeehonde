@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { AuthenticationModule, google } from '@nestjs/authentication';
 import { MailModule } from '@nestjs/mail';
+import { StorageModule } from '@nestjs/storage';
 import {
   minutes,
   normalizeIp,
@@ -21,6 +22,7 @@ import {
 } from './config/origins.js';
 import { MailgunTransport } from './mail/mailgun.transport.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { createStorageOptions } from './storage/storage.config.js';
 
 @Module({
   imports: [
@@ -48,6 +50,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
         }),
         from: config.get('MAIL_FROM'),
       }),
+    }),
+    StorageModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: createStorageOptions,
     }),
     // Registers a global guard: every route needs a signed-in user unless marked @Public().
     AuthenticationModule.forRootAsync({

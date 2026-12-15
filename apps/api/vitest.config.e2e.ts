@@ -22,6 +22,13 @@ export default defineConfig({
       MAILGUN_ENDPOINT: 'mailgun.invalid',
       GOOGLE_CLIENT_ID: 'google-client',
       GOOGLE_CLIENT_SECRET: 'test',
+      // Not the buckets in .env: tests must not write to them.
+      R2_ENDPOINT: 'https://r2.invalid',
+      R2_ACCESS_KEY_ID: 'test',
+      R2_SECRET_ACCESS_KEY: 'test',
+      R2_PRIVATE_BUCKET: 'test-private',
+      R2_PUBLIC_BUCKET: 'test-public',
+      R2_PUBLIC_URL: 'https://img.example.test',
       MAIL_FROM: 'Hoje eh onde <nao-responda@mg.example.test>',
     },
   },

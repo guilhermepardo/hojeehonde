@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { getCurrentUser } from "../lib/session";
 import { AccountMenu } from "./account-menu";
 import { LocationInput } from "./location-input";
 
@@ -12,7 +13,9 @@ export function Navbar() {
           Hoje eh onde
         </Link>
         <div className="w-full min-w-0 max-w-xs">
-          <LocationInput />
+          <Suspense>
+            <UserLocation />
+          </Suspense>
         </div>
         <div className="shrink-0">
           <Suspense>
@@ -22,4 +25,9 @@ export function Navbar() {
       </nav>
     </header>
   );
+}
+
+/** Só para quem está conectado: o campo pede a localização ao navegador assim que aparece. */
+async function UserLocation() {
+  return (await getCurrentUser()) && <LocationInput />;
 }

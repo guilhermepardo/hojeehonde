@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { unstable_rethrow } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { cache } from "react";
 
 import { API_URL } from "./api-url";
 
@@ -12,8 +13,13 @@ const SESSION_COOKIES = ["__Host-sid", "sid"];
 const GOOGLE_SIGN_UP_COOKIES = ["__Host-google_sign_up", "google_sign_up"];
 
 /** Quem está conectado, ou null. Só no servidor, e dentro de um <Suspense>: lê cookies. */
-export function getCurrentUser() {
-  return getWithCookie<User>("/auth/me", SESSION_COOKIES, 401);
+export const getCurrentUser = cache(() =>
+  getWithCookie<User>("/auth/me", SESSION_COOKIES, 401),
+);
+
+/** Para páginas só de quem está conectado: os demais vão para o login. Mesmas condições. */
+export async function requireUser(): Promise<User> {
+  return (await getCurrentUser()) ?? redirect("/entrar");
 }
 
 /** O cadastro que a volta do Google deixou por completar, ou null. Mesmas condições. */

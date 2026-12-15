@@ -27,6 +27,7 @@ model User {
   updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   emailTokens     EmailToken[]
   sessions        Session[]
+  identities      UserIdentity[]
 
   @@map("users")
 }
@@ -61,4 +62,46 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+/// Accounts at other providers that sign a user in.
+model UserIdentity {
+  provider  String
+  /// The provider's stable account id. Never its email, which can change hands.
+  subject   String
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, subject])
+  @@index([userId])
+  @@map("user_identities")
+}
+
+/// Sign-ins under way at a provider, between the redirect there and the callback.
+model OidcLogin {
+  state        String   @id
+  provider     String
+  nonce        String?
+  codeVerifier String   @map("code_verifier")
+  redirectTo   String?  @map("redirect_to")
+  createdAt    DateTime @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("oidc_logins")
+}
+
+/// People Google vouched for who still have to give their birth date before the account exists.
+/// `id` is the SHA-256 of the cookie's token, never the token itself.
+model PendingGoogleSignUp {
+  id        String   @id
+  subject   String
+  email     String
+  firstName String   @map("first_name")
+  lastName  String   @map("last_name")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("pending_google_sign_ups")
 }

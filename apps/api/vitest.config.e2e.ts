@@ -20,6 +20,8 @@ export default defineConfig({
       MAILGUN_DOMAIN: 'mg.example.test',
       MAILGUN_SECRET: 'test',
       MAILGUN_ENDPOINT: 'mailgun.invalid',
+      GOOGLE_CLIENT_ID: 'google-client',
+      GOOGLE_CLIENT_SECRET: 'test',
       MAIL_FROM: 'Hoje eh onde <nao-responda@mg.example.test>',
     },
   },

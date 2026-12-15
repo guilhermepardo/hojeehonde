@@ -2,7 +2,7 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { normalizeEmail } from './normalize-email.js';
-import type { NewUser, User } from './user.js';
+import type { Identity, NewExternalUser, NewUser, User } from './user.js';
 
 const userSelect = {
   id: true,
@@ -18,7 +18,26 @@ type UserRow = Prisma.UserGetPayload<{ select: typeof userSelect }>;
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create({ email, birthDate, ...data }: NewUser): Promise<User> {
+  create(user: NewUser): Promise<User> {
+    return this.insert(user);
+  }
+
+  /** Creates the user, already verified, and links the identity, or does neither. */
+  createExternal({ identity, ...profile }: NewExternalUser): Promise<User> {
+    return this.insert({
+      ...profile,
+      emailVerifiedAt: new Date(),
+      identities: { create: identity },
+    });
+  }
+
+  private async insert({
+    email,
+    birthDate,
+    ...data
+  }: Omit<Prisma.UserCreateInput, 'birthDate'> & {
+    birthDate: string;
+  }): Promise<User> {
     try {
       const row = await this.prisma.user.create({
         data: {
@@ -47,6 +66,22 @@ export class UsersRepository {
       select: userSelect,
     });
     return row && toUser(row);
+  }
+
+  async findByIdentity({ provider, subject }: Identity): Promise<User | null> {
+    const row = await this.prisma.userIdentity.findUnique({
+      where: { provider_subject: { provider, subject } },
+      select: { user: { select: userSelect } },
+    });
+    return row && toUser(row.user);
+  }
+
+  /** Does nothing when the identity is already linked, as when two callbacks race. */
+  async linkIdentity(userId: string, identity: Identity): Promise<void> {
+    await this.prisma.userIdentity.createMany({
+      data: { ...identity, userId },
+      skipDuplicates: true,
+    });
   }
 
   /** For password sign-in only: the one place the hash leaves this class. */

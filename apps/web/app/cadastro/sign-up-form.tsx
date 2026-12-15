@@ -4,24 +4,17 @@ import Link from "next/link";
 import { useActionState, useState, type ChangeEvent } from "react";
 
 import { Field, FormError, FormPage, SubmitButton } from "../components/form";
+import { GoogleButton } from "../components/google-button";
 import { ResendVerification } from "../components/resend-verification";
 import { errorMessage, postApi } from "../lib/api";
+import { ADULT_AGE, BIRTH_DATE_MIN, isAdult, NAME_MAX } from "./profile-rules";
 
 // Mesmos limites da API (apps/api/src/auth/auth.schemas.ts).
 const PASSWORD_MIN = 12;
 const PASSWORD_MAX = 128;
-const NAME_MAX = 100;
-const ADULT_AGE = 18;
-const BIRTH_DATE_MIN = "1900-01-01";
 
 type SignUpResult = { email: string; verificationEmailSent: boolean };
 type State = { created?: SignUpResult; error?: string };
-
-/** `birthDate` e o dia de hoje no formato AAAA-MM-DD, que se comparam como texto. */
-function isAdult(birthDate: string) {
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
-  return birthDate <= `${Number(today.slice(0, 4)) - ADULT_AGE}${today.slice(4)}`;
-}
 
 export function SignUpForm() {
   // Controlados: o React limpa os campos não controlados depois de cada envio.
@@ -80,6 +73,7 @@ export function SignUpForm() {
 
   return (
     <FormPage title="Crie sua conta">
+      <GoogleButton>Criar conta com o Google</GoogleButton>
       <form action={signUp} className="flex flex-col gap-4">
         <Field
           {...profileField("firstName")}

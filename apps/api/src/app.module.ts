@@ -1,7 +1,7 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_PIPE } from '@nestjs/core';
-import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthenticationModule, google } from '@nestjs/authentication';
 import { MailModule } from '@nestjs/mail';
 import {
   minutes,
@@ -14,7 +14,11 @@ import { AppService } from './app.service.js';
 import { accountEmail } from './auth/account-email.js';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema, type Env } from './config/env.js';
-import { acceptsSecureCookies, trustedOrigins } from './config/origins.js';
+import {
+  requestOrigin,
+  secureCookies,
+  trustedOrigins,
+} from './config/origins.js';
 import { MailgunTransport } from './mail/mailgun.transport.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -54,12 +58,27 @@ import { PrismaModule } from './prisma/prisma.module.js';
           idleTtl: '7d', // or after 7 days without a visit
           trustedOrigins: trustedOrigins(config),
           cookie: {
-            secure: trustedOrigins(config).every(acceptsSecureCookies),
+            secure: secureCookies(config),
           },
         },
         emailVerification: {
           url: new URL('/verificar-email', config.get('APP_URL')).toString(),
           ttl: '24h',
+        },
+        oidc: {
+          // Through the web app's /api proxy, so the cookies belong to its origin.
+          callbackUrl: ({ headers }) =>
+            new URL(
+              '/api/auth/google/callback',
+              requestOrigin(headers, trustedOrigins(config)),
+            ).toString(),
+          providers: {
+            google: google({
+              clientId: config.get('GOOGLE_CLIENT_ID'),
+              clientSecret: config.get('GOOGLE_CLIENT_SECRET'),
+            }),
+          },
+          cookie: { secure: secureCookies(config) },
         },
       }),
     }),

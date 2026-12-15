@@ -4,7 +4,7 @@ import { isAdult } from './is-adult.js';
 const email = z.email().max(254);
 const personName = z.string().trim().min(1).max(100);
 
-export const signUpSchema = z.object({
+const profile = z.object({
   firstName: personName,
   lastName: personName,
   /** `YYYY-MM-DD` */
@@ -12,11 +12,18 @@ export const signUpSchema = z.object({
     .date()
     .refine((date) => date >= '1900-01-01', 'Invalid birth date')
     .refine((date) => isAdult(date), 'Must be at least 18 years old'),
+});
+
+export const signUpSchema = profile.extend({
   email,
   // Keep the minimum in sync with the web form (apps/web/app/cadastro/sign-up-form.tsx).
   password: z.string().min(12).max(128),
 });
 export type SignUpDto = z.infer<typeof signUpSchema>;
+
+/** The rest, email included, comes from Google. */
+export const googleSignUpSchema = profile;
+export type GoogleSignUpDto = z.infer<typeof googleSignUpSchema>;
 
 export const signInSchema = z.object({
   email,

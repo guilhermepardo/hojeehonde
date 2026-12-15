@@ -5,6 +5,10 @@ import {
   EmailVerificationMailer,
   VerifyEmailMail,
 } from './email-verification.mailer.js';
+import { GoogleAccountResolver } from './google-account.resolver.js';
+import { GoogleController } from './google.controller.js';
+import { GoogleSignUpService } from './google-sign-up.service.js';
+import { PrismaOidcStateStore } from './oidc-state.store.js';
 import { RegistrationController } from './registration.controller.js';
 import { RegistrationService } from './registration.service.js';
 import { SessionAuth } from './session-auth.provider.js';
@@ -14,7 +18,7 @@ import { SessionsService } from './sessions.service.js';
 
 @Module({
   imports: [UsersModule],
-  controllers: [RegistrationController, SessionsController],
+  controllers: [RegistrationController, SessionsController, GoogleController],
   providers: [
     RegistrationService,
     SessionsService,
@@ -23,6 +27,9 @@ import { SessionsService } from './sessions.service.js';
     VerifyEmailMail,
     PrismaEmailTokenStore,
     PrismaSessionStore,
+    GoogleAccountResolver,
+    GoogleSignUpService,
+    PrismaOidcStateStore,
   ],
 })
 export class AuthModule {}

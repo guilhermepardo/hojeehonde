@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useState } from "react";
+import { Suspense, useActionState, useState } from "react";
 
 import { Field, FormError, FormPage, SubmitButton } from "../components/form";
+import { GoogleButton } from "../components/google-button";
 import { ResendVerification } from "../components/resend-verification";
 import { errorMessage, postApi } from "../lib/api";
+import { GoogleSignInError } from "./google-sign-in-error";
 
 type State = { unverified?: string; error?: string };
 
@@ -43,6 +45,10 @@ export function SignInForm() {
 
   return (
     <FormPage title="Entre na sua conta">
+      <Suspense>
+        <GoogleSignInError />
+      </Suspense>
+      <GoogleButton>Entrar com o Google</GoogleButton>
       <form action={signIn} className="flex flex-col gap-4">
         <Field
           id="email"

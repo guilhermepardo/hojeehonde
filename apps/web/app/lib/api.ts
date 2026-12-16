@@ -1,14 +1,21 @@
+type Result<T> = { ok: true; data: T } | { ok: false; status: number; code?: string };
+
 /** POST na API. Devolve o status 0 quando ela não responde. */
-export async function postApi<T = unknown>(
-  path: string,
-  body: object,
-): Promise<{ ok: true; data: T } | { ok: false; status: number; code?: string }> {
+export function postApi<T = unknown>(path: string, body: object) {
+  return post<T>(path, {
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+/** Como postApi, para enviar arquivos: o navegador define o content-type. */
+export function postForm<T = unknown>(path: string, body: FormData) {
+  return post<T>(path, { body });
+}
+
+async function post<T>(path: string, init: RequestInit): Promise<Result<T>> {
   try {
-    const response = await fetch(`/api${path}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    const response = await fetch(`/api${path}`, { method: "POST", ...init });
     const text = await response.text();
     const data = text ? JSON.parse(text) : undefined;
     return response.ok

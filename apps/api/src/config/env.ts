@@ -20,6 +20,8 @@ export const envSchema = z
     MAILGUN_ENDPOINT: z.hostname().default('api.mailgun.net'),
     GOOGLE_CLIENT_ID: z.string().min(1),
     GOOGLE_CLIENT_SECRET: z.string().min(1),
+    /** An API key restricted to the Cloud Vision API. Not related to sign-in with Google. */
+    GOOGLE_VISION_API_KEY: z.string().min(1),
     /** The account's S3 endpoint. The dashboard may show it with a bucket at the end: leave that out. */
     R2_ENDPOINT: z
       .url({ protocol: /^https$/ })

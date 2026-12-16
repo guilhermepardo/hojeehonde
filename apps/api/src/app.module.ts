@@ -20,6 +20,7 @@ import {
   secureCookies,
   trustedOrigins,
 } from './config/origins.js';
+import { EventImagesModule } from './event-images/event-images.module.js';
 import { MailgunTransport } from './mail/mailgun.transport.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { createStorageOptions } from './storage/storage.config.js';
@@ -93,6 +94,7 @@ import { createStorageOptions } from './storage/storage.config.js';
       }),
     }),
     AuthModule,
+    EventImagesModule,
   ],
   controllers: [AppController],
   providers: [

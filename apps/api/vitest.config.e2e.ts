@@ -22,6 +22,7 @@ export default defineConfig({
       MAILGUN_ENDPOINT: 'mailgun.invalid',
       GOOGLE_CLIENT_ID: 'google-client',
       GOOGLE_CLIENT_SECRET: 'test',
+      GOOGLE_VISION_API_KEY: 'test',
       // Not the buckets in .env: tests must not write to them.
       R2_ENDPOINT: 'https://r2.invalid',
       R2_ACCESS_KEY_ID: 'test',

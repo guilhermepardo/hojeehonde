@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { SearchForm } from "./components/search-form";
@@ -15,5 +16,12 @@ export default function Home() {
 
 async function AuthenticatedHome() {
   await requireUser();
-  return <SearchForm />;
+  return (
+    <>
+      <SearchForm />
+      <Link href="/eventos/novo" className="self-center pb-8 text-sm underline">
+        Divulgar um evento
+      </Link>
+    </>
+  );
 }

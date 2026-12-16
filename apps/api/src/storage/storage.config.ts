@@ -21,12 +21,12 @@ export function createStorageOptions(
   return {
     default: PRIVATE_DISK,
     disks: {
-      // Uploads nobody has checked yet: only reachable through signed URLs.
+      // Uploaded images, until their event is published: only reachable through signed URLs.
       [PRIVATE_DISK]: new S3Disk({
         ...r2,
         bucket: config.get('R2_PRIVATE_BUCKET', { infer: true }),
       }),
-      // Approved images only: anyone can open them under R2_PUBLIC_URL.
+      // Images of published events: anyone can open them under R2_PUBLIC_URL.
       [PUBLIC_DISK]: new S3Disk({
         ...r2,
         bucket: config.get('R2_PUBLIC_BUCKET', { infer: true }),

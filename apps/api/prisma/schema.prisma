@@ -28,6 +28,7 @@ model User {
   emailTokens     EmailToken[]
   sessions        Session[]
   identities      UserIdentity[]
+  eventImages     EventImage[]
 
   @@map("users")
 }
@@ -104,4 +105,20 @@ model PendingGoogleSignUp {
 
   @@index([expiresAt])
   @@map("pending_google_sign_ups")
+}
+
+/// Images that passed the content check. The files are in the private bucket, under `storageKey`.
+model EventImage {
+  id         String   @id @default(uuid()) @db.Uuid
+  /// The folder that holds `1600.webp` and `400.webp`. Never a URL, so the domain can change.
+  storageKey String   @unique @map("storage_key")
+  /// Size in pixels of the largest version.
+  width      Int
+  height     Int
+  uploadedBy String   @map("uploaded_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User     @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+
+  @@index([uploadedBy])
+  @@map("event_images")
 }
